@@ -1,5 +1,6 @@
 local config = require("data-setup.config")
 
+-- GASIFIER BUILDING
 local gasifier_entity = table.deepcopy(data.raw["assembling-machine"]["chemical-plant"])
 local entity_boiler_entity_ref = data.raw["boiler"]["boiler"]
 
@@ -131,7 +132,7 @@ local gasifier_recipe = {
     }
 }
 
--- BIOGAS
+-- BIOGAS & SYNTHESIS
 local biogas_fluid = table.deepcopy(data.raw["fluid"]["petroleum-gas"])
 biogas_fluid.name = "biogas"
 biogas_fluid.icons = {
@@ -190,55 +191,3 @@ local recipe_category = {
 
 
 data:extend{gasifier_entity, gasifier_item, recipe_category, gasifier_recipe, biogas_fluid, wood_gas_recipe, ethylene_synthesis_recipe}
-
-
--- local fireArmor = table.deepcopy(data.raw["armor"]["heavy-armor"]) -- copy the table that defines the heavy armor into the fireArmor variable
-
--- fireArmor.name = "fire-armor"
--- fireArmor.icons = {
---     {
---         icon = fireArmor.icon,
---         icon_size = fireArmor.icon_size,
---         tint = {r=1, g=0, b=0, a=0.3}
---     },
--- }
-
--- fireArmor.resistances = {
---     {
---         type = "physical",
---         decrease = 6,
---         percent = 10
---     },
---     {
---         type = "explosion",
---         decrease = 10,
---         percent = 30
---     },
---     {
---         type = "acid",
---         decrease = 5,
---         percent = 30
---     },
---     {
---         type = "fire",
---         decrease = 0,
---         percent = 100
---     }
--- }
-
--- -- create the recipe prototype from scratch
--- local recipe = {
---     type = "recipe",
---     name = "fire-armor",
---     enabled = true,
---     energy_required = 8, -- time to craft in seconds (at crafting speed 1)
---     ingredients = {
---         {type = "item", name = "copper-plate", amount = 200},
---         {type = "item", name = "steel-plate", amount = 50}
---     },
---     results = {
---         {type = "item", name = "fire-armor", amount = 1}
---     }
--- }
-
--- data:extend{fireArmor, recipe}
