@@ -1,0 +1,11 @@
+{
+  "name": "wood-liquefaction",
+  "version": "0.1.0",
+  "factorio_version": "2.1",
+  "title": "Wood Liquefaction",
+  "dependencies": ["base >= 2.1"],
+  "author": "raindirve",
+  "contact": "None",
+  "homepage": "None",
+  "description": "Adds wood liquefaction as a way to get rid of excess wood."
+}
