@@ -70,7 +70,7 @@ end
 -- GASIFIER GRAPHICS - steal boiler graphics
 
 gasifier_entity.graphics_set.working_visualisations = {{
-    apply_recipe_tint = "primary",
+    apply_recipe_tint = "primary",  -- note: glow and fire do not seem to get this tint even when set by recipe
     east_animation = {layers = {
         table.deepcopy(boiler_entity_ref.pictures.east.fire),
         table.deepcopy(boiler_entity_ref.pictures.east.fire_glow),
@@ -156,7 +156,6 @@ gasifier_item.icons = {
         tint = {g=0.5, a=0.9}
     },
 }
-gasifier_item.icon = nil -- clean up unused - note string is a primitive in lua so no reference here
 
 local gasifier_recipe = {
     type = "recipe",
@@ -184,7 +183,6 @@ biogas_fluid.icons = {
         tint = {g=0.5, a=0.9}
     },
 }
-biogas_fluid.icon = nil -- clean up unused - note string is a primitive in lua so no reference here
 biogas_fluid.fuel_value = "600kJ" -- higher total energy content than petroleum gas, but lower energy density - modelling it as 2 wood gas -> 1 petroleum with fancifully only ~17% energy loss
 biogas_fluid.emissions_multiplier = 2 -- model leakage of methane, CO, NOx, NHx, other pollutants, due to less complete combustion
 biogas_fluid.base_color = {g=0.5, a=0.5}
