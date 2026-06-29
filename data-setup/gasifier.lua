@@ -2,7 +2,7 @@ local config = require("data-setup.config")
 
 -- GASIFIER BUILDING
 local gasifier_entity = table.deepcopy(data.raw["assembling-machine"]["chemical-plant"])
-local entity_boiler_entity_ref = data.raw["boiler"]["boiler"]
+local boiler_entity_ref = data.raw["boiler"]["boiler"]
 
 -- Design intention: Attempting to make a gasifier with the visuals + fuel type of the boiler,
 -- with the functionality copied from the chem plant.
@@ -34,7 +34,22 @@ local entity_keys_to_ignore = { -- take chemical plant values
     fast_replaceable_group = true,
     allowed_effects = true,
     module_slots = true,
-    fluid_boxes = true, -- manually overridden below
+    icon_draw_specification = true,
+    -- manually overridden below
+    fluid_boxes = true,
+    graphics_set = true,
+    pictures = true,
+    use_mirroring = true,
+    energy_usage = true,
+    -- unused keys, flagging for completeness
+    fluid_box = true,
+    output_fluid_box = true,
+    mode = true,
+    target_temperature = true,
+    energy_consumption = true,
+    fire_flicker_enabled = true,
+    fire_glow_flicker_enabled = true,
+    burning_cooldown = true,
 }
 local entity_keys_to_override = {
     name = "gasifier",
@@ -52,16 +67,42 @@ for key, value in pairs(entity_keys_to_override) do
     gasifier_entity[key] = table.deepcopy(value)
 end
 
--- DEBUG: Ignore these graphics values for now, they are very large and cluttering the logs
--- TODO: Figure out the animation sets for assembling machine and boiler types respectively
-entity_all_keys_seen.graphics_set = true
-entity_all_keys_seen.pictures = true
+-- GASIFIER GRAPHICS - steal boiler graphics
 
+gasifier_entity.graphics_set.working_visualisations = {{
+    apply_recipe_tint = "primary",
+    east_animation = {layers = {
+        table.deepcopy(boiler_entity_ref.pictures.east.fire),
+        table.deepcopy(boiler_entity_ref.pictures.east.fire_glow),
+    }},
+    north_animation = {layers = {
+        table.deepcopy(boiler_entity_ref.pictures.north.fire),
+        table.deepcopy(boiler_entity_ref.pictures.north.fire_glow),
+    }},
+    south_animation = {layers = {
+        table.deepcopy(boiler_entity_ref.pictures.south.fire),
+        table.deepcopy(boiler_entity_ref.pictures.south.fire_glow),
+    }},
+    west_animation = {layers = {
+        table.deepcopy(boiler_entity_ref.pictures.west.fire),
+        table.deepcopy(boiler_entity_ref.pictures.west.fire_glow),
+    }},}
+}
 
+for _, dir in ipairs({"north", "east", "south", "west"}) do
+    gasifier_entity.graphics_set.working_visualisations[1][dir .. "_animation"].layers[2].repeat_count = 64 -- fire frame count
+
+    gasifier_entity.graphics_set.animation[dir] = {layers = {
+        table.deepcopy(boiler_entity_ref.pictures[dir].structure.layers[1]), -- base
+        table.deepcopy(boiler_entity_ref.pictures[dir].structure.layers[2])  -- shadow
+    }}
+end
+
+-- pictures.north.fire_glow
 
 for key, value in pairs(entity_keys_to_copy) do
     if not entity_all_keys_seen[key] then
-        gasifier_entity[key] = table.deepcopy(entity_boiler_entity_ref[key])
+        gasifier_entity[key] = table.deepcopy(boiler_entity_ref[key])
         entity_all_keys_seen[key] = true
     else
         error("Duplicate key: " .. tostring(key))
@@ -69,14 +110,14 @@ for key, value in pairs(entity_keys_to_copy) do
 end
 
 -- fluid boxes
-gasifier_entity.fluid_boxes = { table.deepcopy(entity_boiler_entity_ref.fluid_box), table.deepcopy(entity_boiler_entity_ref.output_fluid_box) }
+gasifier_entity.fluid_boxes = { table.deepcopy(boiler_entity_ref.fluid_box), table.deepcopy(boiler_entity_ref.output_fluid_box) }
 gasifier_entity.fluid_boxes[1].filter = nil
 gasifier_entity.fluid_boxes[2].filter = nil
 
 -- list everything else in chemical plant and boiler, to check for anything I need to change, especially matching but not overlapping keys, e.g. fluid box, graphics stuff
 if config.debug then
     -- any new values shared between chem plant and boiler?
-    for key, value in pairs(entity_boiler_entity_ref) do
+    for key, value in pairs(boiler_entity_ref) do
         if not entity_all_keys_seen[key] and gasifier_entity[key] ~= nil then
             log("Boiler and chem plant share key: " .. tostring(key) .. " with value: " .. serpent.block(value))
             log("Chemical plant had " .. serpent.block(gasifier_entity[key]))
@@ -91,7 +132,7 @@ if config.debug then
             entity_all_keys_seen[key] = true
         end
     end
-    for key, value in pairs(entity_boiler_entity_ref) do
+    for key, value in pairs(boiler_entity_ref) do
         if not entity_all_keys_seen[key] then
             log("Boiler also has key: " .. tostring(key) .. " with value: " .. serpent.block(value))
             entity_all_keys_seen[key] = true
@@ -115,6 +156,7 @@ gasifier_item.icons = {
         tint = {g=0.5, a=0.9}
     },
 }
+gasifier_item.icon = nil -- clean up unused - note string is a primitive in lua so no reference here
 
 local gasifier_recipe = {
     type = "recipe",
@@ -142,6 +184,7 @@ biogas_fluid.icons = {
         tint = {g=0.5, a=0.9}
     },
 }
+biogas_fluid.icon = nil -- clean up unused - note string is a primitive in lua so no reference here
 biogas_fluid.fuel_value = "600kJ" -- higher total energy content than petroleum gas, but lower energy density - modelling it as 2 wood gas -> 1 petroleum with fancifully only ~17% energy loss
 biogas_fluid.emissions_multiplier = 2 -- model leakage of methane, CO, NOx, NHx, other pollutants, due to less complete combustion
 biogas_fluid.base_color = {g=0.5, a=0.5}
