@@ -109,6 +109,7 @@ for key, value in pairs(entity_keys_to_copy) do
     end
 end
 
+gasifier_entity.energy_usage = "340kW"
 -- fluid boxes
 gasifier_entity.fluid_boxes = { table.deepcopy(boiler_entity_ref.fluid_box), table.deepcopy(boiler_entity_ref.output_fluid_box) }
 gasifier_entity.fluid_boxes[1].filter = nil
@@ -160,7 +161,7 @@ gasifier_item.icons = {
 local gasifier_recipe = {
     type = "recipe",
     name = "gasifier",
-    enabled = true,
+    enabled = false, -- unlocked by tech (chem science, don't skip oil plastics)
     energy_required = 6,
     ingredients = {
         {type = "item", name = "copper-plate", amount = 20}, -- reaction chamber
@@ -194,10 +195,11 @@ local wood_gas_recipe = {
     type = "recipe",
     name = "wood-gas",
     categories = {"gasifier"},
-    enabled = true, -- TODO: tech (chem science, don't skip oil plastics)
+    enabled = false, -- unlocked by tech (chem science, don't skip oil plastics)
     allow_quality = false,
     allow_productivity = true,
     energy_required = 5,
+    subgroup = "fluid-recipes",
     ingredients = {
         {type = "item", name = "wood", amount = 10}
     },
@@ -210,11 +212,13 @@ local ethylene_synthesis_recipe = {
     type = "recipe",
     name = "ethylene-synthesis",
     categories = {"chemistry"},
-    enabled = true, -- TODO: tech (chem science, don't skip oil plastics)
+    enabled = false, -- unlocked by tech (chem science, don't skip oil plastics)
     allow_quality = false,
     allow_productivity = true,
-    energy_required = 1,
+    energy_required = 1.5,
+    subgroup = "fluid-recipes",
     main_product = "petroleum-gas",
+    icon = "__base__/graphics/icons/tree-07-stump.png",
     ingredients = {
         {type = "fluid", name = "biogas", amount = 70}
     },
@@ -231,4 +235,33 @@ local recipe_category = {
 }
 
 
-data:extend{gasifier_entity, gasifier_item, recipe_category, gasifier_recipe, biogas_fluid, wood_gas_recipe, ethylene_synthesis_recipe}
+-- TECHNOLOGY
+local gasifier_tech = table.deepcopy(data.raw.technology["advanced-oil-processing"])
+--gasifier_tech.icons[1].tint = {r = 0.3, b = 0.3, g = 0.9, a = 1}
+gasifier_tech.name = "wood-gasification"
+gasifier_tech.icons = {
+    {icon = gasifier_tech.icon, icon_size = gasifier_tech.icon_size, tint = {r = 0.3, b = 0.3, g = 0.9}}
+}
+gasifier_tech.prerequisites = {"advanced-oil-processing"}
+gasifier_tech.unit.count = 50
+gasifier_tech.essential = false
+gasifier_tech.effects = {
+    {
+        type = "unlock-recipe",
+        recipe = "ethylene-synthesis",
+        icons = table.deepcopy(biogas_fluid.icons)
+    },
+    {
+        type = "unlock-recipe",
+        recipe = "wood-gas",
+        icon = data.raw["fluid"]["petroleum-gas"].icon,
+        icon_size = data.raw["fluid"]["petroleum-gas"].icon_size
+    },
+    {
+        type = "unlock-recipe",
+        recipe = "gasifier",
+        icons = table.deepcopy(gasifier_item.icons)
+    }
+}
+
+data:extend{gasifier_entity, gasifier_item, recipe_category, gasifier_recipe, biogas_fluid, wood_gas_recipe, ethylene_synthesis_recipe, gasifier_tech}
